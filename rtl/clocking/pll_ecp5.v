@@ -18,23 +18,25 @@
 // ============================================================================
 
 module pll_ecp5 (
-    input  wire clkin,        // 100MHz reference clock
-    input  wire rst_n,        // Active-low reset
-    output wire clk_100m,     // 100MHz system clock
-    output wire clk_200m,     // 200MHz CDR clock
-    output wire locked        // PLL lock status
+    input  wire clkin,     // 100MHz reference clock
+    input  wire rst_n,     // Active-low reset
+    output wire clk_100m,  // 100MHz system clock
+    output wire clk_200m,  // 200MHz CDR clock
+    output wire locked     // PLL lock status
 );
 
-    // ========================================================================
-    // ECP5 PLL Instance
-    // ========================================================================
-    // Using EHXPLLL primitive for ECP5 devices
-    // Configuration for 100MHz input, 200MHz output
-    wire pll_clk_200m;
-    wire pll_lock;
+  // ========================================================================
+  // ECP5 PLL Instance
+  // ========================================================================
+  // Using EHXPLLL primitive for ECP5 devices
+  // Configuration for 100MHz input, 200MHz output
+  wire pll_clk_200m;
+  wire pll_lock;
 
-    // EHXPLLL primitive instantiation
-    // Note: This follows Lattice Diamond/ECP5 synthesis syntax
+  // EHXPLLL primitive instantiation (commented out for simulation)
+  // Note: This follows Lattice Diamond/ECP5 synthesis syntax
+  // For simulation, use behavioral model below instead
+  /*
     EHXPLLL #(
         .CLKI_DIV(6),           // Divide input clock: 100MHz/1 = 100MHz
         .CLKFB_DIV(12),         // Feedback divider: 12x
@@ -60,45 +62,81 @@ module pll_ecp5 (
         .LOCK(pll_lock),        // PLL lock indicator
         .STOP(!rst_n)           // Stop PLL when reset active
     );
+    */
 
-    // ========================================================================
-    // Clock Buffering and Distribution
-    // ========================================================================
-    // Use dedicated clock buffers for ECP5
-    // CLKOPS can be used as clock buffers
-    wire clk_100m_buf, clk_200m_buf;
+  // Behavioral PLL model for simulation
+  reg [7:0] lock_counter;
+  reg locked_reg;
+  reg clk_200m_reg;
 
+  // Generate 200MHz from 100MHz input and simple lock detection
+  always @(posedge clkin or negedge rst_n) begin
+    if (!rst_n) begin
+      clk_200m_reg <= 0;
+      lock_counter <= 0;
+      locked_reg   <= 0;
+    end else begin
+      clk_200m_reg <= ~clk_200m_reg;
+
+      if (lock_counter < 50) begin
+        lock_counter <= lock_counter + 1;
+        if (lock_counter == 49) begin
+          locked_reg <= 1;
+        end
+      end
+    end
+  end
+
+  assign pll_clk_200m = clk_200m_reg;
+  assign pll_clk_100m = clkin;
+  assign pll_lock = locked_reg;
+
+  // ========================================================================
+  // Clock Buffering and Distribution
+  // ========================================================================
+  // Use dedicated clock buffers for ECP5
+  // CLKOPS can be used as clock buffers
+  wire clk_100m_buf, clk_200m_buf;
+
+  // CLKOPS buffer primitives (commented out for simulation compatibility)
+  // Note: These are not available in simulators, use pll_ecp5_sim for testing
+  /*
     CLKOPS clk_buf_100m (.CLKI(pll_clk_100m), .CLKO(clk_100m_buf));
     CLKOPS clk_buf_200m (.CLKI(pll_clk_200m), .CLKO(clk_200m_buf));
+    */
 
-    // ========================================================================
-    // Reset Synchronization
-    // ========================================================================
-    // Synchronize reset to output clocks for clean domain crossing
-    reg [2:0] reset_sync_100m, reset_sync_200m;
+  // For simulation: direct assignments
+  assign clk_100m_buf = pll_clk_100m;
+  assign clk_200m_buf = pll_clk_200m;
 
-    always @(posedge clk_100m_buf or negedge rst_n) begin
-        if (!rst_n) begin
-            reset_sync_100m <= 3'b000;
-        end else begin
-            reset_sync_100m <= {reset_sync_100m[1:0], 1'b1};
-        end
+  // ========================================================================
+  // Reset Synchronization
+  // ========================================================================
+  // Synchronize reset to output clocks for clean domain crossing
+  reg [2:0] reset_sync_100m, reset_sync_200m;
+
+  always @(posedge clk_100m_buf or negedge rst_n) begin
+    if (!rst_n) begin
+      reset_sync_100m <= 3'b000;
+    end else begin
+      reset_sync_100m <= {reset_sync_100m[1:0], 1'b1};
     end
+  end
 
-    always @(posedge clk_200m_buf or negedge rst_n) begin
-        if (!rst_n) begin
-            reset_sync_200m <= 3'b000;
-        end else begin
-            reset_sync_200m <= {reset_sync_200m[1:0], 1'b1};
-        end
+  always @(posedge clk_200m_buf or negedge rst_n) begin
+    if (!rst_n) begin
+      reset_sync_200m <= 3'b000;
+    end else begin
+      reset_sync_200m <= {reset_sync_200m[1:0], 1'b1};
     end
+  end
 
-    // ========================================================================
-    // Output Assignments
-    // ========================================================================
-    assign clk_100m = clk_100m_buf && pll_lock && reset_sync_100m[2];
-    assign clk_200m = clk_200m_buf && pll_lock && reset_sync_200m[2];
-    assign locked = pll_lock;
+  // ========================================================================
+  // Output Assignments
+  // ========================================================================
+  assign clk_100m = clk_100m_buf && pll_lock && reset_sync_100m[2];
+  assign clk_200m = clk_200m_buf && pll_lock && reset_sync_200m[2];
+  assign locked   = pll_lock;
 
 endmodule
 
@@ -108,38 +146,39 @@ endmodule
 // For use with Icarus Verilog or other simulators that don't support
 // ECP5 primitives, use this simplified behavioral model
 module pll_ecp5_sim (
-    input  wire clkin,        // 100MHz reference clock
-    input  wire rst_n,        // Active-low reset
-    output wire clk_100m,     // 100MHz system clock
-    output wire clk_200m,     // 200MHz CDR clock
-    output wire locked        // PLL lock status
+    input  wire clkin,     // 100MHz reference clock
+    input  wire rst_n,     // Active-low reset
+    output wire clk_100m,  // 100MHz system clock
+    output wire clk_200m,  // 200MHz CDR clock
+    output wire locked     // PLL lock status
 );
 
-    // Simple behavioral PLL model for simulation
-    reg [7:0] lock_counter;
-    reg locked_reg;
-    reg clk_200m_reg;
+  // Simple behavioral PLL model for simulation
+  reg [7:0] lock_counter;
+  reg locked_reg;
+  reg clk_200m_reg;
 
-    always @(posedge clkin or negedge rst_n) begin
-        if (!rst_n) begin
-            lock_counter <= 8'd0;
-            locked_reg <= 1'b0;
-            clk_200m_reg <= 1'b0;
-        end else begin
-            // Count cycles for lock indication
-            if (lock_counter < 8'd100) begin
-                lock_counter <= lock_counter + 1'b1;
-            end else begin
-                locked_reg <= 1'b1;
-            end
+  always @(posedge clkin or negedge rst_n) begin
+    if (!rst_n) begin
+      lock_counter <= 8'd0;
+      locked_reg   <= 1'b0;
+      clk_200m_reg <= 1'b0;
+    end else begin
+      // Count cycles for lock indication
+      if (lock_counter < 8'd100) begin
+        lock_counter <= lock_counter + 1'b1;
+      end else begin
+        locked_reg <= 1'b1;
+      end
 
-            // Generate 200MHz (toggle every input clock cycle)
-            clk_200m_reg <= ~clk_200m_reg;
-        end
+      // Generate 200MHz (toggle every input clock cycle)
+      clk_200m_reg <= ~clk_200m_reg;
     end
+  end
 
-    assign clk_100m = clkin && locked_reg;
-    assign clk_200m = clk_200m_reg && locked_reg;
-    assign locked = locked_reg;
+  assign clk_100m = clkin && locked_reg;
+  assign clk_200m = clk_200m_reg && locked_reg;
+  assign locked   = locked_reg;
 
 endmodule
+

@@ -1,0 +1,25 @@
+{
+  "name": "ManchesterDecoder",
+  "version": "1.0.0",
+  "description": "Advanced Manchester decoder with timing analysis and error detection",
+  "keywords": "manchester, decoder, communication, protocol",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-repo/spi-coax"
+  },
+  "authors": [
+    {
+      "name": "SPI-Coax Team",
+      "maintainer": true
+    }
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/your-repo/spi-coax",
+  "frameworks": ["arduino"],
+  "platforms": ["atmelavr"],
+  "build": {
+    "flags": [
+      "-std=c++11"
+    ]
+  }
+}

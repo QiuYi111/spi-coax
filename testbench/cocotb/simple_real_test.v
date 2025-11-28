@@ -34,6 +34,8 @@ module simple_real_test();
     // Statistics
     integer bits_sent, bits_received, bit_errors;
     real start_time, end_time;
+    integer wait_loop;
+    real duration_us, recovery_rate, error_rate, data_rate_mbps;
 
     // Simple circular buffer for sent data
     reg [7:0] sent_buffer [0:255];
@@ -106,14 +108,13 @@ module simple_real_test();
         $display("Transmission complete, waiting for CDR processing...");
 
         // Wait for CDR to finish processing
-        for (integer wait = 0; wait < 2000; wait = wait + 1) begin
+        for (wait_loop = 0; wait_loop < 2000; wait_loop = wait_loop + 1) begin
             @(posedge clk_link);
         end
 
         end_time = $time;
 
         // Calculate results
-        real duration_us, recovery_rate, error_rate, data_rate_mbps;
 
         duration_us = (end_time - start_time) / 1000.0;
         recovery_rate = (bits_sent > 0) ? (bits_received * 100.0) / bits_sent : 0;
@@ -138,7 +139,7 @@ module simple_real_test();
             $display("RESULT: GOOD - System performance acceptable");
         end else if (recovery_rate >= 60) begin
             $display("RESULT: MARGINAL - System needs improvement");
-        else begin
+        end else begin
             $display("RESULT: POOR - System has significant issues");
         end
 
