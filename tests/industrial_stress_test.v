@@ -29,7 +29,7 @@ module industrial_stress_test();
     integer recovered_bits;
     integer locked_cycles;
     integer i;
-    integer bit;
+    integer test_bit;  // Renamed from 'bit' to avoid reserved word
     integer jitter_test;
     integer pattern;
     integer repeat_count;
@@ -138,8 +138,8 @@ module industrial_stress_test();
 
             for (i = 0; i < 100; i = i + 1) begin
                 test_byte = 8'h55;  // Alternating 01010101
-                for (bit = 7; bit >= 0; bit = bit - 1) begin
-                    manchester_encode(test_byte[bit], manch_pair);
+                for (test_bit = 7; test_bit >= 0; test_bit = test_bit - 1) begin
+                    manchester_encode(test_byte[test_bit], manch_pair);
 
                     // Send first half of bit
                     manch_in = manch_pair[1];
@@ -165,8 +165,8 @@ module industrial_stress_test();
 
             for (i = 0; i < 125; i = i + 1) begin
                 test_byte = test_pattern[i % 128];
-                for (bit = 7; bit >= 0; bit = bit - 1) begin
-                    manchester_encode(test_byte[bit], manch_pair);
+                for (test_bit = 7; test_bit >= 0; test_bit = test_bit - 1) begin
+                    manchester_encode(test_byte[test_bit], manch_pair);
 
                     manch_in = manch_pair[1];
                     #(MANCH_BIT_PERIOD/2);
@@ -203,8 +203,8 @@ module industrial_stress_test();
 
                 for (i = 0; i < 50; i = i + 1) begin
                     test_byte = 8'hAA;  // 10101010
-                    for (bit = 7; bit >= 0; bit = bit - 1) begin
-                        manchester_encode(test_byte[bit], manch_pair);
+                    for (test_bit = 7; test_bit >= 0; test_bit = test_bit - 1) begin
+                        manchester_encode(test_byte[test_bit], manch_pair);
 
                         // Apply jitter to timing
                         jitter_offset = ($random % 1000) / 1000.0 * jitter_amount - (jitter_amount / 2.0);
@@ -234,8 +234,8 @@ module industrial_stress_test();
             // Send normal data first
             for (i = 0; i < 20; i = i + 1) begin
                 test_byte = 8'h55;
-                for (bit = 7; bit >= 0; bit = bit - 1) begin
-                    manchester_encode(test_byte[bit], manch_pair);
+                for (test_bit = 7; test_bit >= 0; test_bit = test_bit - 1) begin
+                    manchester_encode(test_byte[test_bit], manch_pair);
                     manch_in = manch_pair[1];
                     #(MANCH_BIT_PERIOD/2);
                     manch_in = manch_pair[0];
@@ -255,8 +255,8 @@ module industrial_stress_test();
             $display("    Testing signal recovery...");
             for (i = 0; i < 30; i = i + 1) begin
                 test_byte = 8'h33;
-                for (bit = 7; bit >= 0; bit = bit - 1) begin
-                    manchester_encode(test_byte[bit], manch_pair);
+                for (test_bit = 7; test_bit >= 0; test_bit = test_bit - 1) begin
+                    manchester_encode(test_byte[test_bit], manch_pair);
                     manch_in = manch_pair[1];
                     #(MANCH_BIT_PERIOD/2);
                     manch_in = manch_pair[0];
@@ -294,8 +294,8 @@ module industrial_stress_test();
                 $display("    Testing pattern: 0x%02h", test_byte);
 
                 for (repeat_count = 0; repeat_count < 10; repeat_count = repeat_count + 1) begin
-                    for (bit = 7; bit >= 0; bit = bit - 1) begin
-                        manchester_encode(test_byte[bit], manch_pair);
+                    for (test_bit = 7; test_bit >= 0; test_bit = test_bit - 1) begin
+                        manchester_encode(test_byte[test_bit], manch_pair);
                         manch_in = manch_pair[1];
                         #(MANCH_BIT_PERIOD/2);
                         manch_in = manch_pair[0];
