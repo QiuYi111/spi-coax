@@ -21,11 +21,27 @@ rtl/
 │   └── rhs2116_link_decoder_ecp5.v # RHS2116解码器 (ECP5)
 ├── clocking/              # 时钟管理
 │   └── pll_ecp5.v                 # ECP5 PLL配置
-├── top_spi_coax_production.v # 生产级顶层模块
 └── archive/               # 归档和备用文件
 ```
 
-## 核心组件说明
+## 系统架构说明
+
+### 完整链路模块 (Protocol层)
+这是项目的**系统级顶层模块**，已经集成了完整的通信链路：
+
+- **`rhs2116_link_encoder.v`** - **发送端完整链路**
+  - 内部集成: SPI Master → Frame Packer → Manchester Encoder
+  - 输入: RHS2116 SPI接口
+  - 输出: 差分Manchester信号
+  - 支持64MHz SPI时钟，100MHz系统时钟
+
+- **`rhs2116_link_decoder_ecp5.v`** - **接收端完整链路**
+  - 内部集成: CDR → Frame Sync → 数据处理
+  - 输入: Manchester编码信号 (来自LVDS接收器)
+  - 输出: 解码后的32位数据
+  - 支持200MHz CDR时钟，100MHz系统时钟
+
+**使用方式**: 直接使用这两个模块作为顶层模块，无需额外的top.v文件。
 
 ### 1. Clock Data Recovery (CDR) - `core/cdr_16x_production_ready.v`
 
@@ -80,58 +96,27 @@ module manchester_encoder_100m (
 );
 ```
 
-### 3. Top-Level System - `top_spi_coax_production.v`
+### 2. Manchester Encoder - `interface/manchester_encoder_100m.v`
 
-**功能**: 完整的SPI-Coax系统顶层集成
-**架构**: SPI Master → Manchester Encoder → CDR → Output
+**功能**: 将数据编码为Manchester格式
 **特性**:
-- 多时钟域管理 (32MHz SPI, 100MHz System, 200MHz CDR)
-- 完整的系统状态监控
-- 性能指标跟踪
-- 工业级可靠性设计
-
-**接口**:
-```verilog
-module top_spi_coax_production (
-    input  wire        clk_32m,         // 32MHz crystal input
-    input  wire        rst_n,           // Global reset (active low)
-
-    // SPI Interface to RHS2116
-    output wire        spi_cs_n,        // SPI chip select (active low)
-    output wire        spi_sclk,        // SPI clock (32MHz)
-    output wire        spi_mosi,        // SPI master out
-    input  wire        spi_miso,        // SPI master in
-
-    // Coaxial Differential Interface
-    output wire        coax_p,          // Coax positive phase
-    output wire        coax_n,          // Coax negative phase (complement)
-
-    // Debug and Status Interface
-    output wire        system_locked,    // System fully locked
-    output wire        tx_active,       // Transmit active
-    output wire        cdr_locked,      // CDR locked status
-    output wire [7:0]  cdr_lock_strength, // CDR lock quality
-    output wire [3:0]  cdr_phase,       // CDR sampling phase
-    output wire [31:0] debug_data,      // Debug data output
-    output wire        debug_valid      // Debug data valid
-);
-```
-
-### 4. SPI Master Interface - `interface/spi_master_rhs2116.v`
-
-**功能**: 32MHz SPI主控制器
-**特性**:
-- RHS2116专用协议支持
-- 自动通道轮询
-- 数据缓存和错误处理
-- 优化的时序性能
+- 100MHz系统时钟
+- DDR差分输出
+- Ready-valid握手协议
+- 4周期/bit编码率
 
 ## 系统集成
 
-### 端到端数据流
+### 完整端到端数据流
 
+**发送端** (rhs2116_link_encoder.v):
 ```
-SPI Data → SPI Master → Manchester Encoder → CDR → Recovered Data
+RHS2116 SPI → SPI Master → Frame Packer → Manchester Encoder → Differential Output
+```
+
+**接收端** (rhs2116_link_decoder_ecp5.v):
+```
+LVDS Input → CDR → Frame Sync → Data Processing → 32-bit Output
 ```
 
 ### 时钟域关系
