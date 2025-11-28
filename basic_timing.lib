@@ -1,0 +1,146 @@
+library (basic_timing) {
+  technology (cmos);
+
+  # Basic cell definitions for timing analysis
+  cell (AND2) {
+    pin (A) {
+      direction : input;
+      capacitance : 0.01;
+    }
+    pin (B) {
+      direction : input;
+      capacitance : 0.01;
+    }
+    pin (Y) {
+      direction : output;
+      function : "A & B";
+      capacitance : 0.02;
+      max_capacitance : 0.5;
+      timing () {
+        related_pin : "A";
+        intrinsic_rise : 0.1;
+        intrinsic_fall : 0.1;
+        rise_resistance : 0.05;
+        fall_resistance : 0.05;
+      }
+    }
+  }
+
+  cell (OR2) {
+    pin (A) {
+      direction : input;
+      capacitance : 0.01;
+    }
+    pin (B) {
+      direction : input;
+      capacitance : 0.01;
+    }
+    pin (Y) {
+      direction : output;
+      function : "A | B";
+      capacitance : 0.02;
+      max_capacitance : 0.5;
+      timing () {
+        related_pin : "A";
+        intrinsic_rise : 0.1;
+        intrinsic_fall : 0.1;
+        rise_resistance : 0.05;
+        fall_resistance : 0.05;
+      }
+    }
+  }
+
+  cell (XOR2) {
+    pin (A) {
+      direction : input;
+      capacitance : 0.01;
+    }
+    pin (B) {
+      direction : input;
+      capacitance : 0.01;
+    }
+    pin (Y) {
+      direction : output;
+      function : "A ^ B";
+      capacitance : 0.02;
+      max_capacitance : 0.5;
+      timing () {
+        related_pin : "A";
+        intrinsic_rise : 0.15;
+        intrinsic_fall : 0.15;
+        rise_resistance : 0.06;
+        fall_resistance : 0.06;
+      }
+    }
+  }
+
+  cell (INV) {
+    pin (A) {
+      direction : input;
+      capacitance : 0.01;
+    }
+    pin (Y) {
+      direction : output;
+      function : "!A";
+      capacitance : 0.02;
+      max_capacitance : 0.5;
+      timing () {
+        related_pin : "A";
+        intrinsic_rise : 0.08;
+        intrinsic_fall : 0.08;
+        rise_resistance : 0.04;
+        fall_resistance : 0.04;
+      }
+    }
+  }
+
+  cell (DFF) {
+    pin (D) {
+      direction : input;
+      capacitance : 0.02;
+    }
+    pin (CLK) {
+      direction : input;
+      clock : true;
+      capacitance : 0.02;
+    }
+    pin (Q) {
+      direction : output;
+      function : "D";
+      capacitance : 0.03;
+      max_capacitance : 0.5;
+      timing () {
+        related_pin : "CLK";
+        timing_type : setup_rising;
+        intrinsic_rise : 0.2;
+        intrinsic_fall : 0.2;
+        rise_resistance : 0.1;
+        fall_resistance : 0.1;
+      }
+    }
+  }
+
+  # Wire load model
+  wire_load ("10K") {
+    capacitance : 1.0;
+    resistance : 1.0;
+    area : 1.0;
+  }
+
+  wire_load ("1K") {
+    capacitance : 0.1;
+    resistance : 0.1;
+    area : 0.1;
+  }
+
+  # Operating conditions
+  operating_conditions (typical) {
+    process : 1.0;
+    voltage : 1.1;
+    temperature : 25;
+  }
+
+  default_wire_load : "1K";
+  default_leakage_power_density : 0.01;
+  default_dynamic_power_density : 0.1;
+}

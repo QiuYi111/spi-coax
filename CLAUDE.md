@@ -1,0 +1,3 @@
+- 本项目使用 @docs/tutorials/test_suite_readme.md 中提到的docker环境进行测试。做任何代码修改后都需要对其进行全量测试
+- 运行测试之前，先阅读 @docs/tutorials/openv_toolchain_guide.md
+- use openV full test suite rather than your stupid iverilog

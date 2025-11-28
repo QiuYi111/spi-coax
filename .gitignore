@@ -1,0 +1,219 @@
+# SPI-Coax ECP5项目 .gitignore
+
+# 构建输出
+build/
+*.out
+*.vvp
+*.bin
+*.bit
+*.jed
+*.svf
+
+# 仿真文件
+*.vcd
+*.wlf
+*.fsdb
+*.vpd
+*.shm
+*.trn
+*.dsn
+*.log
+
+# 工具生成文件
+*.d
+*.o
+*.so
+*.a
+
+# Icarus Verilog
+iverilog_output.txt
+vvp_output.txt
+
+# CocoTB
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+pip-log.txt
+pip-delete-this-directory.txt
+
+# 测试输出
+test_results/
+benchmark.log
+coverage.xml
+.coverage
+htmlcov/
+
+# 临时文件
+*.tmp
+*.temp
+*~
+.#*
+\#*#
+.*.swp
+.*.swo
+.DS_Store
+Thumbs.db
+
+# IDE文件
+.vscode/
+.idea/
+*.sublime-*
+*.code-workspace
+
+# EDA工具文件
+*.qpf
+*.qsf
+*.qws
+*.cdf
+*.done
+*.pof
+*.sof
+*.jam
+*.jbc
+
+# Diamond工具
+*.ldf
+*.lpf
+*.xrf
+*.hdb
+
+# Synplify
+*.prj
+*.log
+*.rpt
+*.srm
+*.srr
+*.ngc
+*.ngr
+
+# ModelSim
+*.wlf
+*.do
+*.ini
+modelsim.ini
+work/
+transcript
+
+# Vivado
+*.xpr
+*.runs/
+*.hw/
+*.ip_user_files/
+*.cache/
+*.sim/
+*.srcs/
+*.sdk/
+*.data/
+
+# Python
+*.egg-info/
+dist/
+build/
+
+# 文档生成
+docs/_build/
+docs/build/
+
+# 压缩文件
+*.tar.gz
+*.zip
+*.rar
+*.7z
+
+# 备份文件
+*.bak
+*.backup
+*~
+
+# 性能分析
+*.prof
+*.profile
+
+# 调试文件
+*.debug
+gmon.out
+
+# 核心转储
+core
+core.*
+
+# Docker
+.dockerignore
+
+# 特定于本项目的忽略
+archive/legacy/
+testbench/waves/*.vcd
+!testbench/waves/.gitkeep
+
+# 仿真数据库
+*.db
+*.mdb
+
+# 时序分析
+*.twr
+*.twx
+*.tpe
+
+# 布局布线
+*.par
+*.pad
+*.drc
+*.pt
+
+# 功耗分析
+*.pxa
+*.pwr
+
+# 编程文件
+*.mcs
+*.prm
+*.msk
+
+# 配置文件
+local_settings.cfg
+.env
+.env.local
+
+# 日志文件
+*.log
+logs/
+
+# 压缩文件
+*.tar.gz
+*.zip
+*.rar
+*.7z
+
+# 备份文件
+*.bak
+*.backup
+*~
+obj_dir/
+timing_commands.ys
+verify_manchester
+yosys_commands.ys
+yosys_synthesize.ys
+testbench/bottleneck_analysis.exe
+testbench/performance_test.exe
+testbench/quick_performance_test.exe
+testbench/tb_cdr.exe
+testbench/tb_frame_packer.exe
+testbench/tb_frame_sync.exe
+testbench/tb_manchester_encoder.exe
+testbench/tb_spi_coax_fixed.exe
+testbench/tb_spi_coax_optimized.exe
+testbench/tb_spi_coax_system.exe
+testbench/tb_spi_master.exe
+testbench/cocotb/minimal_real_large
+obj_dir/
+build/
+testbench/logs/
+testbench/reports/
+testbench/test_results/
+testbench/verilog/
+testbench/waves/

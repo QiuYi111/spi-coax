@@ -1,0 +1,65 @@
+# ============================================================================
+# CocoTB 2.0+ Test Framework Makefile for SPI-Coax Project
+# ============================================================================
+
+# Basic configuration
+SIM ?= icarus
+TOPLEVEL_LANG ?= verilog
+
+# Test module
+MODULE ?= test_frame_packer_simple
+
+# Sources - include test wrapper and required modules
+VERILOG_SOURCES = \
+	tb_frame_packer_wrapper.v \
+	../../frame_packer_100m.v \
+	../../async_fifo_generic.v
+
+# Top level module (using wrapper)
+TOPLEVEL = tb_frame_packer_wrapper
+
+# Python executable
+PYTHON_BIN = python3
+
+# Include CocoTB makefile
+include $(shell cocotb-config --makefiles)/Makefile.inc
+
+# Include simulator-specific makefile
+include $(shell cocotb-config --makefiles)/simulators/Makefile.$(SIM)
+
+# Custom targets
+.PHONY: test-frame-packer
+test-frame-packer:
+	@echo "Testing frame packer..."
+	$(MAKE) SIM=$(SIM) MODULE=test_frame_packer TOPLEVEL=frame_packer_100m VERILOG_SOURCES="../../frame_packer_100m.v ../../async_fifo_generic.v"
+
+.PHONY: test-manchester
+test-manchester:
+	@echo "Testing manchester encoder..."
+	$(MAKE) SIM=$(SIM) MODULE=test_manchester_encoder TOPLEVEL=manchester_encoder_100m VERILOG_SOURCES="../../manchester_encoder_100m.v"
+
+.PHONY: test-cdr
+test-cdr:
+	@echo "Testing CDR..."
+	$(MAKE) SIM=$(SIM) MODULE=test_cdr TOPLEVEL=cdr_4x_oversampling VERILOG_SOURCES="../../cdr_4x_oversampling.v"
+
+.PHONY: test-all-modules
+test-all-modules: test-frame-packer test-manchester test-cdr
+	@echo "All module tests completed"
+
+# Help target
+.PHONY: help
+help:
+	@echo "Available targets:"
+	@echo "  sim (default) - Run test with MODULE=$(MODULE)"
+	@echo "  test-frame-packer - Test frame packer module"
+	@echo "  test-manchester - Test manchester encoder module"
+	@echo "  test-cdr - Test CDR module"
+	@echo "  test-all-modules - Test all modules"
+	@echo "  help - Show this help"
+	@echo ""
+	@echo "Usage examples:"
+	@echo "  make                         # Run default test"
+	@echo "  make SIM=modelsim            # Use ModelSim simulator"
+	@echo "  make MODULE=test_my_module   # Test specific module"
+	@echo "  make test-frame-packer       # Test frame packer"

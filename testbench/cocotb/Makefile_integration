@@ -1,0 +1,13 @@
+# Manchester-CDR Integration Test Makefile
+SIM = icarus
+TOPLEVEL_LANG = verilog
+
+# Test Manchester to CDR integration
+COCOTB_TEST_MODULES = test_manchester_cdr_integration
+TOPLEVEL = cdr_16x_production_ready
+
+# Verilog sources
+VERILOG_SOURCES = ../../rtl/cdr/cdr_16x_production_ready.v
+
+# Include CocoTB makefile
+include $(shell cocotb-config --makefiles)/Makefile.sim

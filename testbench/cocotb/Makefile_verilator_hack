@@ -1,0 +1,10 @@
+# 强制使用Verilator的Makefile
+SIM = verilator
+TOPLEVEL_LANG = verilog
+COCOTB_TEST_MODULES = test_simple
+COCOTB_TOPLEVEL = test_simple
+VERILOG_SOURCES = test_simple.v
+
+# 覆盖版本检查
+VLT_MIN := 4.000
+include $(shell cocotb-config --makefiles)/Makefile.sim

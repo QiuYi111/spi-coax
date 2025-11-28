@@ -1,0 +1,99 @@
+# ============================================================================
+# CocoTB Test Framework Makefile for SPI-Coax Project (CocoTB 2.0+)
+# ============================================================================
+
+# Project Configuration
+PROJECT_NAME = spi-coax
+TOP_MODULE = top
+RTL_DIR = ../..
+COCOTB_DIR = .
+SIM_DIR = sim
+WAVE_DIR = waves
+REPORT_DIR = reports
+
+# CocoTB 2.0+ Configuration
+SIM ?= icarus
+MODULE ?= test_simple
+TOPLEVEL_LANG = verilog
+VERILOG_SOURCES = $(RTL_DIR)/top.v
+
+# Python Configuration
+PYTHON = python3
+PYTEST = pytest
+
+# Source Files
+RTL_FILES = \
+	$(RTL_DIR)/async_fifo_generic.v \
+	$(RTL_DIR)/frame_packer_100m.v \
+	$(RTL_DIR)/manchester_encoder_100m.v \
+	$(RTL_DIR)/cdr_4x_oversampling.v \
+	$(RTL_DIR)/frame_sync_100m.v \
+	$(RTL_DIR)/spi_master_rhs2116.v \
+	$(RTL_DIR)/rhs2116_link_encoder.v \
+	$(RTL_DIR)/rhs2116_link_decoder.v \
+	$(RTL_DIR)/top.v
+
+# Create directories
+.PHONY: setup
+setup:
+	@mkdir -p $(SIM_DIR) $(WAVE_DIR) $(REPORT_DIR)
+	@echo "CocoTB test environment setup complete"
+
+# Run individual test with proper environment
+.PHONY: test-simple
+test-simple: setup
+	@echo "Running simple CocoTB test..."
+	@export SIM=$(SIM); \
+	export MODULE=test_simple; \
+	export TOPLEVEL=$(TOP_MODULE); \
+	export TOPLEVEL_LANG=$(TOPLEVEL_LANG); \
+	export VERILOG_SOURCES="$(RTL_DIR)/top.v"; \
+	export PYTHONPATH=$(COCOTB_DIR):$$PYTHONPATH; \
+	$(PYTHON) -m cocotb test_simple.py
+
+# Test individual modules with CocoTB
+.PHONY: test-frame-packer
+test-frame-packer: setup
+	@echo "Testing frame packer with CocoTB..."
+	@export SIM=$(SIM); \
+	export MODULE=test_frame_packer; \
+	export TOPLEVEL=frame_packer_100m; \
+	export TOPLEVEL_LANG=$(TOPLEVEL_LANG); \
+	export VERILOG_SOURCES="$(RTL_DIR)/frame_packer_100m.v $(RTL_DIR)/async_fifo_generic.v"; \
+	export PYTHONPATH=$(COCOTB_DIR):$$PYTHONPATH; \
+	$(PYTHON) -m cocotb test_frame_packer.py
+
+# Run traditional Verilog testbenches (existing infrastructure)
+.PHONY: test-traditional
+test-traditional:
+	@echo "Running traditional Verilog testbenches..."
+	$(MAKE) -C .. test_basic
+
+# Run validation
+.PHONY: validate
+validate:
+	@echo "Validating CocoTB framework..."
+	$(PYTHON) validate_framework.py
+
+# Clean
+.PHONY: clean
+clean:
+	rm -rf $(SIM_DIR) $(WAVE_DIR) $(REPORT_DIR)
+	rm -f __pycache__ .pytest_cache
+	rm -f *.vcd *.fst *.xml
+
+# Help
+.PHONY: help
+help:
+	@echo "Available targets:"
+	@echo "  setup              - Setup test environment"
+	@echo "  test-simple        - Run simple CocoTB test"
+	@echo "  test-frame-packer  - Test frame packer module"
+	@echo "  test-traditional   - Run existing Verilog testbenches"
+	@echo "  validate           - Validate framework"
+	@echo "  clean              - Clean generated files"
+	@echo "  help               - Show this help"
+
+# Default target
+.PHONY: all
+all: validate test-simple

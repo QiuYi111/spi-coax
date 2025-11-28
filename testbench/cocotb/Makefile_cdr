@@ -1,0 +1,7 @@
+# CDR module test
+SIM = icarus
+TOPLEVEL_LANG = verilog
+COCOTB_TEST_MODULES = test_cdr
+COCOTB_TOPLEVEL = cdr_16x_digital_simple
+VERILOG_SOURCES = /workspace/rtl/cdr/cdr_16x_digital_simple.v
+include $(shell cocotb-config --makefiles)/Makefile.sim

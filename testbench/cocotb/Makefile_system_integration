@@ -1,0 +1,17 @@
+# System Integration Test Makefile
+SIM = icarus
+TOPLEVEL_LANG = verilog
+
+# Test the system integration
+MODULE = test_system_integration
+TOPLEVEL = test_system_integration
+
+# Verilog sources for full system
+VERILOG_SOURCES = \
+	../../../rtl/common/manchester_encoder_100m.v \
+	../../../rtl/common/frame_packer_100m.v \
+	../../../rtl/cdr/cdr_16x_production_ready.v \
+	../../../rtl/legacy/tb_spi_coax_system.v
+
+# Include CocoTB makefile
+include $(shell cocotb-config --makefiles)/Makefile.sim

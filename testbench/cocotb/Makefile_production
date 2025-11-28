@@ -1,0 +1,7 @@
+SIM = icarus
+TOPLEVEL_LANG = verilog
+COCOTB_TEST_MODULES = test_production_cdr
+COCOTB_TOPLEVEL = cdr_16x_production_ready
+VERILOG_SOURCES = ../../rtl/cdr/cdr_16x_production_ready.v
+
+include $(shell cocotb-config --makefiles)/Makefile.sim
