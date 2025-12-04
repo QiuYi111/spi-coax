@@ -11,10 +11,10 @@
  */
 
 #include <Arduino.h>
-#include "manchester_decoder.h"
+#include <ManchesterDecoder.h>
 
 // ============================================================================
-// Pin Definitions
+// Pin Definitionsl
 // ============================================================================
 const int MANCH_IN_PIN = 2;      // External interrupt 0
 const int LED_TX_PIN = 13;       // Built-in LED for TX active indication

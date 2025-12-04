@@ -75,7 +75,7 @@ module manchester_encoder_demo (
         end
 
         STATE_BYTE: begin
-          if (bit_count == 3'b111) begin
+          if (bit_count == 3'b111) begin //如果有 8 位，就进入下一个状态
             test_state <= STATE_NEXT;
           end
           bit_count <= bit_count + 1'b1;
